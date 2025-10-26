@@ -1,6 +1,7 @@
 #!/bin/sh
 # TMUXIE - TMUX(1) session manager (wrapper)
-# 
+#
+# 2024/01/08 - adapted to change in tmux \ls output ron@vnetworx.net
 # 2012/01/28 - butchered for tmux by Ron Guerin <ron@vnetworx.net>
 # 1996/03/28 - written for GNU screen by Marc O. Gloor <mgloor@fhzh.ch>
 #
@@ -39,12 +40,12 @@ set -e
 
 #global settings
 TMPF=$(mktemp -t .tmuxie.XXXXXX || exit 1)
-ACTIVE_TMUXES="tmux \ls 2>/dev/null | awk '{ print \$1, \$11}' | sed 's/://' | sort"
+ACTIVE_TMUXES="tmux \ls 2>/dev/null | awk '{ print \$1, \$10}' | sed 's/://' | sort"
 i=0
 e=0
 
 help() {
- ( 
+ (
    echo
    echo -n " Use 'a' to add jobs"
    if [ $e = 0 ]; then
@@ -78,7 +79,8 @@ clean_exit() {
 }
 
 case "$1" in
-  -v) echo \$Revision: 1.30 $ | tr -d "$" && clean_exit ;;  # don't touch rcs ID
+  --version) echo 1.31 && clean_exit ;;
+  -v) echo \$Revision: 1.31 $ | tr -d "$" && clean_exit ;;  # don't touch rcs ID
   -j) sname=$(echo $2) ;
       sname=$(echo $sname | tr " " "_") ;
       pjob=$(echo $3) ;
@@ -90,49 +92,49 @@ while :
   do
       clear
       echo "" && echo " TMUXIE - tmux terminal session manager ported from screenie" && echo ""
-    
+
       eval $ACTIVE_TMUXES | (
-      
+
           while read sessions
-          
+
               do
                 e=`expr \( $e + 1 \)` && echo -n " $e) "
-                echo $sessions 
+                echo $sessions
               done
-        
+
           echo ""
           echo " a) add job"
           echo " q) quit"
 
           help e
       )
-      
+
       echo "" ; echo -n " Select: "
       read ANSW
 
       case $ANSW in
-        A|a) 
+        A|a)
           echo -n " session name: " && read sname
           echo -n " job: " && read pjob
           sname=$(echo $sname | tr " " "_")
           tmux new-session -s $sname -d $pjob ;;
-        0|Q|q) 
+        0|Q|q)
           echo ""; clean_exit ;;
-      esac  
-    
+      esac
+
       eval $ACTIVE_TMUXES | (
         while read pat
           do
             # display tmux session menu no. (int)
-            i=`expr \( $i + 1 \)` && echo -n " $i) " >/dev/null 2>&1 
-            
+            i=`expr \( $i + 1 \)` && echo -n " $i) " >/dev/null 2>&1
+
             # set internal session 'no sessionid' var (string)
             sess_id=$(echo $pat|awk 'split($0, token, ".") {print token[1]}')
             k=$(echo -n  $i" "$sess_id)
-          
+
             m=$(echo $k | awk '{print $1}')
-            n=$(echo $k | awk '{print $2}')	
-            s=$(echo $k | awk '{print $3}')	
+            n=$(echo $k | awk '{print $2}')
+            s=$(echo $k | awk '{print $3}')
 
             case $ANSW in
               $m) echo $n > $TMPF ; echo $s > $TMPF.status ; break;
