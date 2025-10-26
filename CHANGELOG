@@ -1,0 +1,2 @@
+2012/01/28 - butchered for tmux by Ron Guerin <ron@vnetworx.net>
+Initial port from screenie, only changed to substitute tmux for screen.

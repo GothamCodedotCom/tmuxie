@@ -1,0 +1,28 @@
+.TH TMUXIE 1 "January 28, 2012" "TMUXIE" "Utility Commands"
+.SH NAME
+tmuxie - terminal session manager for tmux(1)
+.SH SYNOPSIS
+.B tmuxie 
+[-v] [-j "<jobname>" "<job>"]
+.SH OPTIONS
+-j  run screen jobs given by commandline
+.br
+-v  display version
+.SH DESCRIPTION
+
+Tmuxie is a small and lightweight tmux(1) frontend that is designed 
+to be a session handler that simplifies the process of administrating
+jobs by providing an interactive menu.  It is forked from screenie(1) for
+GNU screen(1).
+
+Please note that you can improve the quality of screenie by sending patches,
+comments, hints, ideas, bug- and test reports to the author.
+.br
+.SH EXAMPLE
+tmuxie (interactive mode)
+.br
+tmuxie -j "System stat" "top"
+.SH ABOUT
+tmuxie was forked by Ron Guerin <ron@vnetworx.net>
+.SH SEE ALSO
+TMUX(1)
